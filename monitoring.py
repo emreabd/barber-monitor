@@ -239,6 +239,33 @@ def dismiss_banners(page) -> None:
             pass
 
 
+def wait_through_challenge(page, debug=False, timeout_ms=30000) -> bool:
+    """Some networks (e.g. datacenter IPs) get served a Cloudflare
+    'Bir dakika lutfen' / 'Just a moment' interstitial. Wait for it to resolve
+    into the real booking page. Returns True if the page became ready."""
+    deadline = time.time() + timeout_ms / 1000.0
+    while time.time() < deadline:
+        title = (page.title() or "").lower()
+        try:
+            body = page.inner_text("body")[:800]
+        except Exception:
+            body = ""
+        blocked = ("dakika" in title or "just a moment" in title
+                   or "checking your browser" in body.lower())
+        ready = (page.query_selector("select") is not None
+                 or "Personel" in body or "Tarih" in body
+                 or DATE_RE.search(body) is not None)
+        if ready and not blocked:
+            if debug:
+                print("[debug] challenge cleared / page ready", flush=True)
+            return True
+        page.wait_for_timeout(2000)
+    if debug:
+        print(f"[debug] still blocked after wait (title={page.title()!r})",
+              flush=True)
+    return False
+
+
 def advance_to_calendar(page, debug=False) -> None:
     """Step 2: pick the barber from the dropdown and click 'Tarih/Saat Seç'
     so the date/time view loads. The booking URL opens on this step."""
@@ -393,6 +420,7 @@ def check_once(debug=False, headful=False):
             page.goto(BOOKING_URL, wait_until="domcontentloaded",
                       timeout=NAV_TIMEOUT_MS)
             page.wait_for_timeout(PAGE_SETTLE_MS)
+            wait_through_challenge(page, debug=debug)
             dismiss_banners(page)
             advance_to_calendar(page, debug=debug)
 
