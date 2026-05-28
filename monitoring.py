@@ -64,7 +64,7 @@ BOOKING_URL = (
     "&referans=&sube=186364&website=1"
 )
 
-CHECK_INTERVAL_MIN = 5     # how often to check, in minutes (loop mode)
+CHECK_INTERVAL_MIN = 15     # how often to check, in minutes (loop mode)
 DAYS_AHEAD = 31             # only care about openings within ~1 month
 STAFF_NAME = "Batuhan Sincer"  # barber to pick on step 2. "" = any ("Fark Etmez")
 # Weekdays the barber doesn't work — skipped entirely to save time.
