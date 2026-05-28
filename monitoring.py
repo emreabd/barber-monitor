@@ -396,6 +396,17 @@ def check_once(debug=False, headful=False):
             dismiss_banners(page)
             advance_to_calendar(page, debug=debug)
 
+            if debug:  # snapshot what the runner actually sees
+                DEBUG_DIR.mkdir(exist_ok=True)
+                try:
+                    page.screenshot(path=str(DEBUG_DIR / "00_landing.png"),
+                                    full_page=True)
+                    (DEBUG_DIR / "00_landing.html").write_text(
+                        page.content(), encoding="utf-8")
+                    print(f"[debug] page title: {page.title()!r}", flush=True)
+                except Exception as e:
+                    print(f"[debug] snapshot failed: {e}", flush=True)
+
             dates = collect_date_labels(page)
             if not dates:
                 print("[warn] No date buttons found. Run with --debug "
